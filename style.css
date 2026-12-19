@@ -347,7 +347,7 @@ body {
     transform: translateX(30px);
     box-sizing: border-box;
 
-    width: 290px;
+    width: 300px;
     height: 100vh;
     padding: 110px 28px 25px;
 
@@ -365,6 +365,10 @@ body {
         opacity 1s ease,
         visibility 1s;
     pointer-events: none;
+}
+
+.content-panel:has(.making-page.active) {
+    width: 380px;
 }
 
 /* ページ内容を表示するとき */
@@ -403,6 +407,16 @@ body {
    ページの見出し
 ========================= */
 
+.menu-concept {
+    position: absolute;
+
+    width: 120px;
+    height: auto;
+
+    right: 85px;
+    bottom : 450px    
+}
+
 .page-content h2 {
     flex-shrink: 0;
 
@@ -424,13 +438,22 @@ body {
 /* =========================
    ページの内容
 ========================= */
+.concept-star {
+    position: absolute;
+
+    width: 280px;
+    height: auto;
+
+    right: 0px;
+    bottom: 50px;    
+}
 
 .page-body {
     flex: 1;
 
     min-height: 0;
 
-    margin-top: 20px;
+    margin-top: 100px;
     padding-right: 5px;
     padding-bottom: 20px;
 
@@ -440,8 +463,9 @@ body {
     box-sizing: border-box;
 
     color: #777;
-    font-size: 15px;
+    font-size: 12px;
     line-height: 1.9;
+    text-align: center;
 
     overflow-wrap: anywhere;
 
@@ -466,17 +490,9 @@ body {
     max-width: 100%;
     height: auto;
 
-    margin: 15px auto;
+    margin: auto;
 
     border-radius: 8px;
-}
-
-/* ページ内の小見出し */
-.page-body h3 {
-    margin: 20px 0 12px;
-
-    font-size: 17px;
-    font-weight: normal;
 }
 
 /* ページ内の文章 */
@@ -485,6 +501,54 @@ body {
 }
 
 
+/* =========================
+   MAKINGページ
+========================= */
+
+/* MAKINGページ全体 */
+.making-page {
+    display: none;
+    width: 100%;
+    overflow: visible;
+    margin-top: -70px;
+    height: calc(100% + 70px);
+}
+
+/* MAKINGのスクロール部分 */
+.making-page .page-body {
+    flex: 1;
+    min-height: 0;
+
+    margin-top: 0;
+    margin-right: -17px;
+    padding: 0 0 35px 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    box-sizing: border-box;
+    text-align: left;
+
+    scrollbar-width: thin;
+    scrollbar-color: #d9eaf0 transparent;
+}
+
+/* スクロールバー */
+.making-page .page-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.making-page .page-body::-webkit-scrollbar-thumb {
+    background: #d9eaf0;
+    border-radius: 10px;
+}
+
+.making-page .page-body img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0;
+}
 /* =========================
    スマートフォン対応
 ========================= */
