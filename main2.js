@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 
 // =========================
 // 1. 基本設定
@@ -123,41 +123,56 @@ renderer.toneMappingExposure = 1.0;
 container.appendChild(renderer.domElement);
 
 // =========================
-// 環境反射の設定
+// BlenderのHDRI環境テクスチャ
 // =========================
 
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 
-const environment = new RoomEnvironment();
+const rgbeLoader = new RGBELoader();
 
-const envMap = pmremGenerator.fromScene(environment).texture;
+rgbeLoader.load("./kloofendal_misty_morning_puresky_1k.hdr", (texture) => {
 
-// シーンに環境反射を設定
-scene.environment = envMap;
+    texture.mapping = THREE.EquirectangularReflectionMapping;
 
-// PMREMGeneratorを解放
-pmremGenerator.dispose();
+    const envMap = pmremGenerator.fromEquirectangular(texture).texture;
+
+    // モデルにHDRIの光と反射を反映
+    scene.environment = envMap;
+
+    // 背景は変更しない
+    scene.background = null;
+
+    // 元のHDR画像を解放
+    texture.dispose();
+
+    // PMREMGeneratorを解放
+    pmremGenerator.dispose();
+
+    console.log("HDRIの読み込み完了！");
+});
 
 
 // =========================
 // 2. ライトの設定
 // =========================
 
-// 環境光
+// 環境光（HDRIを補助する柔らかい光）
 const ambientLight = new THREE.AmbientLight(
     0xffffff,
-    1.0
+    0.3
 );
 
 scene.add(ambientLight);
 
-// 平行光源
+// 太陽光（少し黄色みのある暖色）
 const dirLight = new THREE.DirectionalLight(
-    0xffffff,
-    1.5
+    0xfff0cf,
+    2.0
 );
 
-dirLight.position.set(10, 20, 10);
+// 光の向き
+dirLight.position.set(-10, 20, 10);
+
 dirLight.castShadow = true;
 
 // 影の設定
@@ -176,8 +191,11 @@ dirLight.shadow.camera.bottom = -d;
 dirLight.shadow.bias = -0.0001;
 dirLight.shadow.normalBias = 0.02;
 
-scene.add(dirLight);
+dirLight.shadow.radius = 4;
+dirLight.shadow.bias = -0.0001;
+dirLight.shadow.normalBias = 0.02;
 
+scene.add(dirLight);
 
 // =========================
 // 3. カメラ操作の設定
@@ -610,9 +628,9 @@ const chestUrls = [
 
 // ミニチュアハウスのファイル名
 const roomUrls = [
-    "./tableset_compressed.glb",
-    "./bathroom_compressed.glb",
     "./redroom_compressed.glb",
+    "./bathroom_compressed.glb",
+    "./tableset_compressed.glb",
     "./gameroom_compressed.glb",
     "./kitchen_compressed.glb",
     "./living_compressed.glb"
@@ -721,15 +739,24 @@ function updateModelProgress() {
     updateLoadingProgress(percent);
 }
 
-// ミニチュアハウスを読み込む
 function loadRoom(index) {
 
     if (!roomPromises[index]) {
 
         roomPromises[index] = loader.loadAsync(roomUrls[index])
             .then(gltf => {
+
                 // ガラスのマテリアルを軽量な半透明に置き換え
                 replaceTransmission(gltf.scene);
+
+                // ミニチュアの影を設定
+                gltf.scene.traverse((child) => {
+                    if (child.isMesh) {
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+                    }
+                });
+
                 return gltf.scene;
             });
     }
@@ -807,16 +834,13 @@ function createDustParticles(parent) {
     );
 
     const material = new THREE.PointsMaterial({
-        color: 0xffffff,
-        size: 0.4,
+        color: 0xfff4d6,
+        size: 0.16,
         map: texture,
         transparent: true,
-        opacity: 1.0,
+        opacity: 0.85,
         depthWrite: false,
-        depthTest: false,
-        blending: THREE.AdditiveBlending,
-        toneMapped: false,
-        sizeAttenuation: false
+        blending: THREE.NormalBlending
     });
     
     const particles = new THREE.Points(
@@ -1238,7 +1262,8 @@ displayGroup.children.forEach((room) => {
     positions.needsUpdate = true;
 
     // 光の強さをゆっくり変化させる
-    dust.material.opacity = 1;
+    dust.material.opacity =
+        0.65 + Math.sin(time * 0.8) * 0.2;
 });
 
     // カメラ操作を更新
