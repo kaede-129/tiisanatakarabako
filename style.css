@@ -549,6 +549,31 @@ body {
     height: auto;
     margin-top: 0;
 }
+
+/* =========================
+   PROFILEページ
+========================= */
+.profile-page {
+    padding-top: 0;
+}
+
+.content-panel:has(.profile-page.active) {
+    overflow: visible;
+}
+
+.profile-page .page-body {
+    margin-top: 0;
+    padding-top: 0;
+    overflow: visible;
+}
+
+.profile-page .page-body img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: -70px;
+}
+
 /* =========================
    スマートフォン対応
 ========================= */
