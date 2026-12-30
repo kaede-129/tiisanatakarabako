@@ -628,7 +628,7 @@ body {
     .menu-planet {
         width: 350px;
         right: -30px;
-        bottom: 140px;
+        bottom: 200px;
     }
 
     .menu-star {
@@ -636,6 +636,6 @@ body {
     }
 
     .menu-star2 {
-        bottom: 900px;
+        bottom: 850px;
     }
 }
